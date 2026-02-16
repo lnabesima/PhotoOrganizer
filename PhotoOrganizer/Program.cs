@@ -3,6 +3,10 @@
 string EntryPointFolder = @"CaixaDeEntrada";
 string ProcessedFolder = @"Processados";
 string HumanReviewFolder = @"RevisaoHumana";
+HashSet<string> imageExtensions = new(StringComparer.OrdinalIgnoreCase)
+{
+    ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp"
+};
 
 Console.WriteLine("Iniciando programa...");
 
@@ -10,6 +14,7 @@ EnsureDirectoryExists(EntryPointFolder, "Caixa de Entrada");
 EnsureDirectoryExists(ProcessedFolder, "Processados");
 EnsureDirectoryExists(HumanReviewFolder, "Revisão Humana");
 UncompressFiles(EntryPointFolder);
+MoveFiles(EntryPointFolder, ProcessedFolder);
 
 
 // TODO: move this to a helpers folder
@@ -35,5 +40,21 @@ void UncompressFiles(string baseDirectory)
         ZipFile.ExtractToDirectory(zipFile, baseDirectory, true);
         counter++;
         Console.WriteLine($"Extração concluída com sucesso!");
+    }
+}
+
+void MoveFiles(string baseFolder, string targetFolder)
+{
+    string[] files = Directory.GetFiles(baseFolder);
+
+    foreach (string file in files)
+    {
+        if (imageExtensions.Contains(Path.GetExtension(file)))
+        {
+            string fileName = Path.GetFileName(file);
+            string destination = Path.Combine(targetFolder, fileName);
+            Console.WriteLine($"Movendo: {fileName}");
+            File.Move(file, destination, true);
+        }
     }
 }
